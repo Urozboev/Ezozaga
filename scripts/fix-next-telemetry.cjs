@@ -1,15 +1,26 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const targetFile = path.join(
-  __dirname,
-  '..',
-  'node_modules',
-  'next',
-  'dist',
-  'telemetry',
-  'project-id.js',
-);
+function resolveNextProjectIdFile() {
+  const searchPaths = [
+    process.cwd(),
+    path.join(__dirname, '..'),
+    __dirname,
+  ];
+
+  try {
+    const nextPackageJson = require.resolve('next/package.json', { paths: searchPaths });
+    return path.join(path.dirname(nextPackageJson), 'dist', 'telemetry', 'project-id.js');
+  } catch {
+    return null;
+  }
+}
+
+const targetFile = resolveNextProjectIdFile();
+
+if (!targetFile) {
+  process.exit(0);
+}
 
 if (fs.existsSync(targetFile)) {
   process.exit(0);
