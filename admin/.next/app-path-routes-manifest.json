@@ -1,0 +1,5 @@
+{
+  "/api/dashboard/route": "/api/dashboard",
+  "/_not-found/page": "/_not-found",
+  "/page": "/"
+}

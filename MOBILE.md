@@ -1,0 +1,105 @@
+# Mobile (Android / iOS) — Capacitor bilan
+
+Ilova `Capacitor` orqali native mobil ilovaga o'raladi. Dizayn va kod bazasi
+o'zgarmaydi — shu web ilovaning o'zi APK/IPA bo'lib chiqadi.
+
+## 1. Bog'liqliklarni o'rnatish
+
+```bash
+npm install
+```
+
+Bu `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/ios`
+va yordamchi pluginlarni (haptics, splash-screen, status-bar) o'rnatadi.
+
+## 2. Platformalarni qo'shish
+
+Birinchi marta:
+
+```bash
+npm run build
+npx cap init            # bir marta (appId/appName allaqachon capacitor.config.ts da)
+npm run cap:add:android
+npm run cap:add:ios     # faqat macOS da
+```
+
+## 3. Dev iteratsiya
+
+```bash
+# Web kodni sync qilish
+npm run cap:sync
+
+# Android studio da ochish
+npm run cap:open:android
+
+# Qurilmada ishga tushirish
+npm run cap:run:android
+npm run cap:run:ios
+```
+
+## 4. Talablar
+
+- **Android**: Android Studio (Hedgehog+), JDK 17, Gradle
+- **iOS**: Xcode 15+, CocoaPods, Apple Developer Account (relizga)
+- **Node.js** 20+
+
+## 5. Live reload (ixtiyoriy)
+
+Telefoningizni kompyuterga bir xil Wi-Fi orqali ulang, LAN IP ni aniqlang
+(masalan `192.168.1.100`), so'ng `capacitor.config.ts` dagi `server.url` ni
+oching:
+
+```ts
+server: {
+  url: 'http://192.168.1.100:5173',
+  cleartext: true,
+},
+```
+
+So'ng:
+
+```bash
+npm run dev          # terminal 1
+npm run cap:sync
+npm run cap:run:android   # terminal 2
+```
+
+## 6. Ikonka va splash
+
+`resources/icon.png` (1024×1024) va `resources/splash.png` (2732×2732) ni
+qo'shing, so'ng:
+
+```bash
+npx @capacitor/assets generate
+```
+
+## 7. Release qurish
+
+### Android
+```bash
+npm run build
+npx cap sync android
+npx cap open android
+# Android Studio: Build → Generate Signed Bundle / APK
+```
+
+### iOS
+```bash
+npm run build
+npx cap sync ios
+npx cap open ios
+# Xcode: Product → Archive → Distribute
+```
+
+## 8. Native xususiyatlar
+
+- Tugma bosilganda **haptic feedback** avtomatik ishlaydi
+  ([HapticButton](src/components/HapticButton.tsx) da)
+- Status bar rangi `capacitor.config.ts` da `#0F172A`
+- Splash screen 1.5 soniya ko'rsatiladi
+
+## 9. Native ilovaga audio qo'shish
+
+`public/assets/audio/*.mp3` fayllari `npm run build` paytida `dist/` ichiga
+nusxalanadi va `npx cap sync` ularni native bundle ga joylashtiradi. Shuning
+uchun custom ovoz fayllari avtomatik tarzda mobil ilovada ham ishlaydi.

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ezozaga</string>
+    <string name="title_activity_main">Ezozaga</string>
+    <string name="package_name">uz.ezozaga.app</string>
+    <string name="custom_url_scheme">uz.ezozaga.app</string>
+</resources>

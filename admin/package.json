@@ -1,0 +1,26 @@
+{
+  "name": "ezozaga-admin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../scripts/fix-next-telemetry.cjs && next dev",
+    "build": "node ../scripts/fix-next-telemetry.cjs && next build",
+    "start": "node ../scripts/fix-next-telemetry.cjs && next start",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.8",
+    "next": "15.3.8",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "@types/react": "^19.0.12",
+    "@types/react-dom": "^19.0.4",
+    "eslint": "^9.25.1",
+    "eslint-config-next": "15.3.8",
+    "typescript": "^5.8.3"
+  }
+}
