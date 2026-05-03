@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'uz.ezozaga.app',
-  appName: 'Ezozaga',
+  appName: 'Neo-Mantiq',
   webDir: 'dist',
   bundledWebRuntime: false,
   backgroundColor: '#0F172A',

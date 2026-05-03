@@ -222,7 +222,7 @@ export default function EcologistGame() {
         rule: currentStage === 4 ? 'picture' : 'color',
       });
       setBouncingItem(item.id);
-      setBotMessage("Bu buyum boshqa qutiga tegishli. Rasmni va qoidadi yana ko'rib chiqing.", 'sad');
+      setBotMessage("Bu buyum boshqa qutiga tegishli. Rasmni va qoidani yana ko'rib chiqing.", 'sad', 'ecologist_wrong_bin');
       setTimeout(() => setBouncingItem(null), 500);
       return;
     }
@@ -233,7 +233,7 @@ export default function EcologistGame() {
     void analytics.recordEvent(stageIdFromNumber(currentStage as GameStage), 'sort', item.id, true, {
       rule: currentStage === 4 ? 'picture' : 'color',
     });
-    setBotMessage("Ajoyib. To'g'ri qutini topdingiz!", 'happy');
+    setBotMessage("Ajoyib. To'g'ri qutini topdingiz!", 'happy', 'ecologist_correct_bin');
 
     if (nextSorted.length < totalItems) {
       return;
@@ -273,13 +273,13 @@ export default function EcologistGame() {
         await analytics.recordReflection(messages[5].text, "Yo'q", true);
         await finishCurrentStage();
         await analytics.finish(5, totalMistakesRef.current);
-        setBotMessage("To'g'ri. Shisha o'simlik emas, u o'sib chiqmaydi.", 'happy');
+        setBotMessage("To'g'ri. Shisha o'simlik emas, u o'sib chiqmaydi.", 'happy', 'ecologist_reflection_correct');
         setTimeout(() => setScreen('STATISTICS'), 1500);
       })();
       return;
     }
 
-    setBotMessage("Qayta o'ylab ko'ring. Shisha yerga tushsa ham o'simlik bo'lib qolmaydi.", 'thinking');
+    setBotMessage("Qayta o'ylab ko'ring. Shisha yerga tushsa ham o'simlik bo'lib qolmaydi.", 'thinking', 'ecologist_reflection_wrong');
   };
 
   const helperLabel = currentStage === 4

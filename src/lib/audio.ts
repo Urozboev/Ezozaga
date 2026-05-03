@@ -1,23 +1,31 @@
 // Bot voice playback.
 //
 // Primary path: pre-recorded `/assets/audio/<key>.mp3` files — the only way to
-// get clean Uzbek pronunciation on devices that lack uz-UZ voices.
+// get clean Uzbek pronunciation on devices that lack a uz-UZ voice (most
+// Android phones; iOS WKWebView with no Uzbek voice installed).
 //
-// Fallback: browser speechSynthesis, preferring uz → tr → ru.
-// The fallback is imperfect but keeps the flow moving until recordings exist.
+// Fallback: browser speechSynthesis (uz → tr → ru). Imperfect, only used if
+// the file is missing or fails to play.
+//
+// iOS / WebView audio gotchas this module handles:
+//   1. WKWebView blocks programmatic audio.play() until a user gesture has
+//      occurred. We unlock the audio context on first tap with a silent buffer.
+//   2. Once unlocked, all subsequent plays — even ones triggered by setTimeout
+//      callbacks — work for the rest of the session.
 
 const audioCache = new Map<string, HTMLAudioElement>();
 let currentAudio: HTMLAudioElement | null = null;
 let voicesCache: SpeechSynthesisVoice[] | null = null;
+let audioUnlocked = false;
 
 function cancelAll() {
   if (currentAudio) {
     currentAudio.pause();
-    currentAudio.currentTime = 0;
+    try { currentAudio.currentTime = 0; } catch { /* ignore */ }
     currentAudio = null;
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
+    try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
   }
 }
 
@@ -60,6 +68,7 @@ async function tryPlayFile(key: string): Promise<boolean> {
   if (!audio) {
     audio = new Audio(url);
     audio.preload = 'auto';
+    audio.crossOrigin = 'anonymous';
     audioCache.set(key, audio);
   }
   try {
@@ -68,7 +77,6 @@ async function tryPlayFile(key: string): Promise<boolean> {
     await audio.play();
     return true;
   } catch {
-    // File missing, autoplay blocked, or decode failed — fall through to TTS.
     audioCache.delete(key);
     currentAudio = null;
     return false;
@@ -91,6 +99,24 @@ export async function playBotVoice(
 
 export function stopBotVoice() {
   cancelAll();
+}
+
+// One-time silent buffer play to unlock the WebView audio context. iOS
+// WKWebView and some Android WebView versions block audio.play() until this
+// happens inside a user-gesture handler. Safe to call repeatedly — only the
+// first call does work.
+export function unlockAudio() {
+  if (audioUnlocked) return;
+  if (typeof window === 'undefined') return;
+  audioUnlocked = true;
+  try {
+    // 1-frame silent MP3 (44 bytes) — guaranteed decodable on all platforms.
+    const silentMp3 =
+      'data:audio/mp3;base64,/+MYxAAAAANIAAAAAExBTUUzLjk4LjIAAAAAAAAAABQgJAUHQQAB9AAAEgFKy3WgAAA=';
+    const a = new Audio(silentMp3);
+    a.volume = 0;
+    void a.play().catch(() => { /* ignore — second attempt will succeed */ });
+  } catch { /* ignore */ }
 }
 
 // Call once on app boot so getVoices() populates before the first utterance.

@@ -168,13 +168,13 @@ export default function EngineerGame() {
         consequence: 'collapse',
       });
       setBridgeCollapsed(true);
-      setBotMessage(shape.msg ?? "Bu shakl mos emas.", 'sad');
+      setBotMessage(shape.msg ?? "Bu shakl mos emas.", 'sad', 'engineer_shape_wrong');
       setTimeout(() => setBridgeCollapsed(false), 900);
       return;
     }
 
     if (stableShapes.includes(shape.id)) {
-      setBotMessage("Bu tayanch allaqachon qo'yilgan.", 'thinking');
+      setBotMessage("Bu tayanch allaqachon qo'yilgan.", 'thinking', 'engineer_shape_taken');
       return;
     }
 
@@ -183,7 +183,7 @@ export default function EngineerGame() {
     const nextStable = [...stableShapes, shape.id];
     setStableShapes(nextStable);
     setBridgeCollapsed(false);
-    setBotMessage("Ajoyib. Bu shakl ko'prikni ushlab turadi.", 'happy');
+    setBotMessage("Ajoyib. Bu shakl ko'prikni ushlab turadi.", 'happy', 'engineer_shape_correct');
 
     if (currentStage === 2 && nextStable.length >= 2) {
       setTimeout(() => {
@@ -233,7 +233,7 @@ export default function EngineerGame() {
       });
       setBridgeSlots([null, null, null]);
       setBridgeCollapsed(true);
-      setBotMessage("Tartib buzildi. Ko'prik qulab tushdi, yana boshidan quramiz.", 'sad');
+      setBotMessage("Tartib buzildi. Ko'prik qulab tushdi, yana boshidan quramiz.", 'sad', 'engineer_step_wrong');
       setTimeout(() => setBridgeCollapsed(false), 1000);
       return;
     }
@@ -246,7 +246,7 @@ export default function EngineerGame() {
     nextSlots[slotIndex] = pieceId;
     setBridgeSlots(nextSlots);
     setBridgeCollapsed(false);
-    setBotMessage("To'g'ri. Ko'prik bosqichma-bosqich mustahkamlanmoqda.", 'happy');
+    setBotMessage("To'g'ri. Ko'prik bosqichma-bosqich mustahkamlanmoqda.", 'happy', 'engineer_step_correct');
 
     if (nextSlots.every(Boolean)) {
       setBotWalking(true);
@@ -267,13 +267,13 @@ export default function EngineerGame() {
         await analytics.recordReflection(messages[5].text, "Yo'q", true);
         await finishCurrentStage();
         await analytics.finish(5, totalMistakesRef.current);
-        setBotMessage("To'g'ri. Qog'oz ko'prik og'irlikni ko'tara olmaydi.", 'happy');
+        setBotMessage("To'g'ri. Qog'oz ko'prik og'irlikni ko'tara olmaydi.", 'happy', 'engineer_reflection_correct');
         setTimeout(() => setScreen('STATISTICS'), 1500);
       })();
       return;
     }
 
-    setBotMessage("Qayta o'ylab ko'ring. Ko'prikka mustahkam material kerak bo'ladi.", 'thinking');
+    setBotMessage("Qayta o'ylab ko'ring. Ko'prikka mustahkam material kerak bo'ladi.", 'thinking', 'engineer_reflection_wrong');
   };
 
   return (

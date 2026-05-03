@@ -160,7 +160,7 @@ export default function MainMenu() {
                     {profile?.full_name ?? user?.email}
                   </p>
                   <p className="truncate text-xs font-bold text-slate-400">
-                    {profile?.child_name ? `Bola: ${profile.child_name}` : user?.email}
+                    {profile?.child_name ? `Farzand: ${profile.child_name}` : user?.email}
                   </p>
                 </div>
                 <button

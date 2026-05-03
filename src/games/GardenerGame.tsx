@@ -165,13 +165,17 @@ export default function GardenerGame() {
       });
       setShakeItem(item.id);
       setWilted(true);
-      setBotMessage(item.msg ?? "Bu gul uchun to'g'ri emas.", 'sad');
+      const wrongKey =
+        item.id === 'axe' ? 'gardener_pick_axe' :
+        item.id === 'icecream' ? 'gardener_pick_icecream' :
+        'gardener_pick_wrong';
+      setBotMessage(item.msg ?? "Bu gul uchun to'g'ri emas.", 'sad', wrongKey);
       setTimeout(() => setShakeItem(null), 500);
       return;
     }
 
     if (selectedItems.includes(item.id)) {
-      setBotMessage("Bu narsa allaqachon tanlangan. Yana boshqasini topaylik.", 'thinking');
+      setBotMessage("Bu narsa allaqachon tanlangan. Yana boshqasini topaylik.", 'thinking', 'gardener_pick_already');
       return;
     }
 
@@ -181,14 +185,15 @@ export default function GardenerGame() {
     void analytics.recordEvent('explore', 'tool_select', item.id, true);
 
     if (nextSelected.length >= 3) {
-      setBotMessage("Ajoyib. Endi urug'ni tuvakka ekamiz.", 'happy');
+      setBotMessage("Ajoyib. Endi urug'ni tuvakka ekamiz.", 'happy', 'gardener_pick_seed');
       setTimeout(() => {
         void advanceWithAnalytics();
       }, 1100);
       return;
     }
 
-    setBotMessage(`Zo'r, ${item.name.toLowerCase()} kerak bo'ladi. Yana davom etamiz!`, 'happy');
+    // Generic "well done, keep going" — interpolated text, generic audio.
+    setBotMessage(`Zo'r, ${item.name.toLowerCase()} kerak bo'ladi. Yana davom etamiz!`, 'happy', 'ui_well_done');
   };
 
   const onSeedDrag = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -204,7 +209,7 @@ export default function GardenerGame() {
       setWilted(true);
       recordStageAttempt(3, true);
       void analytics.recordEvent('explain', 'drop', 'seed', false);
-      setBotMessage("Urug' hali tuvakka tushmadi. Tuvakning ichiga olib boring.", 'sad');
+      setBotMessage("Urug' hali tuvakka tushmadi. Tuvakning ichiga olib boring.", 'sad', 'gardener_seed_pot');
       return;
     }
 
@@ -212,7 +217,7 @@ export default function GardenerGame() {
     void analytics.recordEvent('explain', 'drop', 'seed', true);
     setSeedPlanted(true);
     setWilted(false);
-    setBotMessage("Ajoyib. Urug' ekildi. Endi gul qanday o'sishini tartiblaymiz.", 'happy');
+    setBotMessage("Ajoyib. Urug' ekildi. Endi gul qanday o'sishini tartiblaymiz.", 'happy', 'gardener_seed_planted');
     setTimeout(() => {
       void advanceWithAnalytics();
     }, 900);
@@ -246,7 +251,7 @@ export default function GardenerGame() {
       void analytics.recordEvent('elaborate', 'sequence_place', pieceId, false);
       setSequenceSlots([null, null, null, null]);
       setWilted(true);
-      setBotMessage("Tartib buzildi. Gul so'lib qoldi, qaytadan urinib ko'ramiz.", 'sad');
+      setBotMessage("Tartib buzildi. Gul so'lib qoldi, qaytadan urinib ko'ramiz.", 'sad', 'gardener_step_wrong');
       return;
     }
 
@@ -258,7 +263,7 @@ export default function GardenerGame() {
     nextSlots[slotIndex] = pieceId;
     setSequenceSlots(nextSlots);
     setWilted(false);
-    setBotMessage("To'g'ri qadam. Gul asta-sekin kuchaymoqda.", 'happy');
+    setBotMessage("To'g'ri qadam. Gul asta-sekin kuchaymoqda.", 'happy', 'gardener_step_correct');
 
     if (nextSlots.every(Boolean)) {
       setShowSuccess(true);
@@ -279,13 +284,13 @@ export default function GardenerGame() {
         await analytics.recordReflection(messages[5].text, "Yo'q", true);
         await finishCurrentStage();
         await analytics.finish(5, totalMistakesRef.current);
-        setBotMessage("To'g'ri. Quyoshsiz gul o'sa olmaydi.", 'happy');
+        setBotMessage("To'g'ri. Quyoshsiz gul o'sa olmaydi.", 'happy', 'gardener_reflection_correct');
         setTimeout(() => setScreen('STATISTICS'), 1500);
       })();
       return;
     }
 
-    setBotMessage("Qayta o'ylab ko'ring. Gulga yorug'lik ham kerak bo'ladi.", 'thinking');
+    setBotMessage("Qayta o'ylab ko'ring. Gulga yorug'lik ham kerak bo'ladi.", 'thinking', 'gardener_reflection_wrong');
   };
 
   return (

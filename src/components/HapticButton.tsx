@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { type ReactNode } from 'react';
 import { hapticTap } from '../lib/native';
+import { unlockAudio } from '../lib/audio';
 
 interface HapticButtonProps {
   children: ReactNode;
@@ -23,6 +24,9 @@ export default function HapticButton({ children, onClick, variant = 'blue', clas
     <motion.button
       onClick={() => {
         if (disabled) return;
+        // Inside the user-gesture callstack — perfect spot to unlock the
+        // WebView audio context for the rest of the session.
+        unlockAudio();
         void hapticTap('Light');
         onClick?.();
       }}

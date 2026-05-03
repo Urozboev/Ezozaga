@@ -66,8 +66,20 @@ npm run cap:run:android   # terminal 2
 
 ## 6. Ikonka va splash
 
-`resources/icon.png` (1024×1024) va `resources/splash.png` (2732×2732) ni
-qo'shing, so'ng:
+Ilova ikonkasi avtomatik tarzda `public/assets/smart-bot-happy.png` dan
+generatsiya qilinadi:
+
+```bash
+node scripts/generate-icons.mjs
+```
+
+Bu skript barcha `mipmap-*` papkalarni yangilab, `ic_launcher.png`,
+`ic_launcher_round.png` va `ic_launcher_foreground.png` (adaptive icon)
+fayllarini yozadi. Shu bilan birga `resources/icon.png` (1024×1024) ham
+yaratiladi — iOS uchun keyin `@capacitor/assets generate` da ishlatilishi
+mumkin.
+
+Splash uchun (ixtiyoriy): `resources/splash.png` (2732×2732) qo'ying, so'ng:
 
 ```bash
 npx @capacitor/assets generate
@@ -98,8 +110,24 @@ npx cap open ios
 - Status bar rangi `capacitor.config.ts` da `#0F172A`
 - Splash screen 1.5 soniya ko'rsatiladi
 
-## 9. Native ilovaga audio qo'shish
+## 9. Bot ovozi (Uzbek TTS)
 
-`public/assets/audio/*.mp3` fayllari `npm run build` paytida `dist/` ichiga
-nusxalanadi va `npx cap sync` ularni native bundle ga joylashtiradi. Shuning
-uchun custom ovoz fayllari avtomatik tarzda mobil ilovada ham ishlaydi.
+Bot ovozlari `public/assets/audio/*.mp3` fayllari sifatida bundled. Brauzerda
+va native ilovada bir xil ishlaydi.
+
+**Yangi ovoz qo'shish yoki barcha ovozlarni qayta yaratish:**
+
+```bash
+node scripts/generate-audio.mjs
+```
+
+Bu skript Microsoft Edge TTS dan foydalanadi (`uz-UZ-MadinaNeural`, prosody
+pitch +25% — bola-robot tovushi). Yangi xabar qo'shish uchun
+[scripts/generate-audio.mjs](scripts/generate-audio.mjs) dagi `PHRASES`
+obyektiga kalit-matn juftligini qo'shing.
+
+**iOS audio unlock:** WKWebView birinchi `audio.play()` ni faqat user gesture
+ichida qabul qiladi. [HapticButton](src/components/HapticButton.tsx) har
+bosilganda `unlockAudio()` ishlatadi — bu butun sessiya uchun audio kontekstni
+ochib qo'yadi. Shuning uchun `setBotMessage` ni keyinchalik `setTimeout`
+ichidan chaqirgan bo'lsa ham ovoz to'g'ri eshitiladi.

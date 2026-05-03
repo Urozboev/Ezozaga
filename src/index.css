@@ -175,6 +175,16 @@
     right: 18px;
     transform: none;
   }
+  /* Variant: bubble sits BELOW the bot — tail points upward, anchored right. */
+  .speech-bubble-top::after {
+    top: -12px;
+    bottom: auto;
+    left: auto;
+    right: 18px;
+    transform: none;
+    border-width: 0 12px 12px;
+    border-color: transparent transparent white transparent;
+  }
 }
 
 @layer utilities {

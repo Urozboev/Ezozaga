@@ -102,7 +102,7 @@ export default function AuthScreen() {
               />
               <div className="flex-1">
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-orange-500">
-                  Ezozaga
+                  Neo-Mantiq
                 </p>
                 <h1 className="font-heading text-3xl text-slate-800">{title}</h1>
                 <p className="mt-1 text-sm font-semibold text-slate-500">
@@ -120,7 +120,7 @@ export default function AuthScreen() {
                     onChange={(value) => setForm((current) => ({ ...current, fullName: value }))}
                   />
                   <Input
-                    label="Bola ismi"
+                    label="Farzandingiz ismi"
                     value={form.childName}
                     onChange={(value) => setForm((current) => ({ ...current, childName: value }))}
                   />
