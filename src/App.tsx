@@ -7,6 +7,7 @@ import EcologistGame from './games/EcologistGame';
 import StatisticsPage from './pages/StatisticsPage';
 import SettingsPage from './pages/SettingsPage';
 import { useBotVoice } from './hooks/useBotVoice';
+import { useAudioController } from './hooks/useAudioController';
 import { primeBotVoice } from './lib/audio';
 import { isNativePlatform } from './lib/native';
 import AuthScreen from './components/AuthScreen';
@@ -16,6 +17,9 @@ export default function App() {
   const { screen, setScreen, setShowBubble } = useGameStore();
   const { loading, user } = useAuth();
   useBotVoice();
+  // Music + SFX state binding. authReady=true once the user is past auth so
+  // we don't kick off music behind the login screen.
+  useAudioController(!loading && !!user);
 
   useEffect(() => {
     primeBotVoice();

@@ -12,11 +12,28 @@
 //      occurred. We unlock the audio context on first tap with a silent buffer.
 //   2. Once unlocked, all subsequent plays — even ones triggered by setTimeout
 //      callbacks — work for the rest of the session.
+//
+// While the bot is speaking, the BG music is ducked to ~30% via setMusicDucked
+// so the speech remains intelligible.
+
+import { setMusicDucked, tryResumeMusic } from './music';
+import { unlockSfx } from './sfx';
 
 const audioCache = new Map<string, HTMLAudioElement>();
 let currentAudio: HTMLAudioElement | null = null;
 let voicesCache: SpeechSynthesisVoice[] | null = null;
 let audioUnlocked = false;
+let duckCount = 0; // refcount: bot speech + future overlapping voices
+
+function startDucking() {
+  duckCount += 1;
+  if (duckCount === 1) setMusicDucked(true);
+}
+
+function endDucking() {
+  duckCount = Math.max(0, duckCount - 1);
+  if (duckCount === 0) setMusicDucked(false);
+}
 
 function cancelAll() {
   if (currentAudio) {
@@ -26,6 +43,11 @@ function cancelAll() {
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+  }
+  // Reset duck state — caller is starting fresh or stopping entirely.
+  if (duckCount > 0) {
+    duckCount = 0;
+    setMusicDucked(false);
   }
 }
 
@@ -59,6 +81,9 @@ async function speakTTS(text: string) {
   u.rate = 0.95;
   u.pitch = 1.05;
   u.volume = 1;
+  startDucking();
+  u.onend = endDucking;
+  u.onerror = endDucking;
   window.speechSynthesis.speak(u);
 }
 
@@ -74,9 +99,18 @@ async function tryPlayFile(key: string): Promise<boolean> {
   try {
     audio.currentTime = 0;
     currentAudio = audio;
+    startDucking();
+    const onDone = () => {
+      endDucking();
+      audio?.removeEventListener('ended', onDone);
+      audio?.removeEventListener('error', onDone);
+    };
+    audio.addEventListener('ended', onDone);
+    audio.addEventListener('error', onDone);
     await audio.play();
     return true;
   } catch {
+    endDucking();
     audioCache.delete(key);
     currentAudio = null;
     return false;
@@ -103,14 +137,16 @@ export function stopBotVoice() {
 
 // One-time silent buffer play to unlock the WebView audio context. iOS
 // WKWebView and some Android WebView versions block audio.play() until this
-// happens inside a user-gesture handler. Safe to call repeatedly — only the
-// first call does work.
+// happens inside a user-gesture handler. Also unlocks the SFX AudioContext
+// and resumes BG music if autoplay was blocked.
 export function unlockAudio() {
-  if (audioUnlocked) return;
   if (typeof window === 'undefined') return;
+  unlockSfx();
+  tryResumeMusic();
+  if (audioUnlocked) return;
   audioUnlocked = true;
   try {
-    // 1-frame silent MP3 (44 bytes) — guaranteed decodable on all platforms.
+    // 1-frame silent MP3 — guaranteed decodable on all platforms.
     const silentMp3 =
       'data:audio/mp3;base64,/+MYxAAAAANIAAAAAExBTUUzLjk4LjIAAAAAAAAAABQgJAUHQQAB9AAAEgFKy3WgAAA=';
     const a = new Audio(silentMp3);

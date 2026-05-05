@@ -95,13 +95,39 @@ npx cap open android
 # Android Studio: Build → Generate Signed Bundle / APK
 ```
 
-### iOS
+### iOS — Mac'da bajarilishi kerak
+
+**Talablar:** macOS 14+, Xcode 15+, CocoaPods, Apple Developer Account.
+
 ```bash
+# Repo'ni Mac'ga clone qiling, keyin:
+brew install cocoapods            # bir marta
+npm install
 npm run build
 npx cap sync ios
-npx cap open ios
-# Xcode: Product → Archive → Distribute
+cd ios/App && pod install && cd ../..
+npx cap open ios                  # Xcode'da ochadi
 ```
+
+Xcode ichida:
+1. **App target → Signing & Capabilities**: Team'ni tanlang (Apple ID kerak)
+2. **Bundle Identifier**: `uz.ezozaga.app` (yoki o'zgartiring)
+3. **Product → Archive** (top menu) — release archive yaratiladi
+4. **Distribute App → App Store Connect** (yoki Ad Hoc / Development)
+
+**TestFlight/Beta**: Apple Developer Program kerak ($99/yil). Fizikaviy
+qurilmada test qilish uchun: `Window → Devices and Simulators → +` orqali
+qurilmani qo'shing, keyin Xcode'da `Run` (▶︎).
+
+**App icon va Info.plist allaqachon sozlangan:**
+- `Neo-Mantiq` displey nomi → [ios/App/App/Info.plist](ios/App/App/Info.plist)
+- Robot ikonkasi 1024×1024 → [ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png](ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png)
+
+**iOS specific xususiyatlar:**
+- Audio kontekst HapticButton bosilganda ochiladi (WKWebView talab qiladi)
+- Silent switch yoqilganda HTML5 `<audio>` ovoz chiqarmaydi (ota-ona uchun
+  qulay default xatti-harakat — agar override kerak bo'lsa
+  `@capacitor-community/native-audio` plugin qo'shiladi)
 
 ## 8. Native xususiyatlar
 
@@ -131,3 +157,16 @@ ichida qabul qiladi. [HapticButton](src/components/HapticButton.tsx) har
 bosilganda `unlockAudio()` ishlatadi — bu butun sessiya uchun audio kontekstni
 ochib qo'yadi. Shuning uchun `setBotMessage` ni keyinchalik `setTimeout`
 ichidan chaqirgan bo'lsa ham ovoz to'g'ri eshitiladi.
+
+## 10. Background musiqa va SFX
+
+- **BG musiqa**: `public/assets/audio/bg-{menu,garden,engineer,ecologist}.mp3`
+  ([Mixkit Free License](https://mixkit.co/license/#musicFree), commercial OK,
+  attribution shart emas). [src/lib/music.ts](src/lib/music.ts) crossfade
+  bilan trekni almashtiradi, bot gapirganda 30%'gacha duck qiladi.
+- **SFX (correct / wrong / success)**: Web Audio API'da runtime'da
+  sintezatsiya — qo'shimcha fayl yo'q
+  ([src/lib/sfx.ts](src/lib/sfx.ts)).
+- **Sozlamalar**: Settings sahifasidagi "Musiqa" va "Ovoz efektlari" togglari
+  `localStorage`'ga saqlanadi va qayta yuklashda tiklanadi.
+- **Volume**: musiqa default 20%, gap paytida 6%'gacha pasayadi.

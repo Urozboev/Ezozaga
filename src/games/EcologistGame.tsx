@@ -6,6 +6,7 @@ import HapticButton from '../components/HapticButton';
 import SmartBot from '../components/SmartBot';
 import { stageIdFromNumber, useGameSession } from '../hooks/useGameSession';
 import { shuffleArray } from '../lib/utils';
+import { playCorrect, playSuccess, playWrong } from '../lib/sfx';
 
 type GameStage = 1 | 2 | 3 | 4 | 5;
 
@@ -218,6 +219,7 @@ export default function EcologistGame() {
     recordStageAttempt(currentStage as GameStage, !isCorrect);
 
     if (!isCorrect) {
+      playWrong();
       void analytics.recordEvent(stageIdFromNumber(currentStage as GameStage), 'sort', item.id, false, {
         rule: currentStage === 4 ? 'picture' : 'color',
       });
@@ -227,6 +229,7 @@ export default function EcologistGame() {
       return;
     }
 
+    playCorrect();
     const nextSorted = [...sortedItems, item.id];
     setSortedItems(nextSorted);
     setWasteItems((current) => current.filter((entry) => entry.id !== item.id));
@@ -239,6 +242,7 @@ export default function EcologistGame() {
       return;
     }
 
+    playSuccess();
     setTimeout(() => {
       void advanceWithAnalytics();
     }, 900);
@@ -269,6 +273,7 @@ export default function EcologistGame() {
     void analytics.recordEvent('evaluate', 'reflection_answer', answer ? 'ha' : "yo'q", !answer);
 
     if (!answer) {
+      playSuccess();
       void (async () => {
         await analytics.recordReflection(messages[5].text, "Yo'q", true);
         await finishCurrentStage();
@@ -279,6 +284,7 @@ export default function EcologistGame() {
       return;
     }
 
+    playWrong();
     setBotMessage("Qayta o'ylab ko'ring. Shisha yerga tushsa ham o'simlik bo'lib qolmaydi.", 'thinking', 'ecologist_reflection_wrong');
   };
 

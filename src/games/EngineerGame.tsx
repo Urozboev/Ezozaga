@@ -6,6 +6,7 @@ import HapticButton from '../components/HapticButton';
 import SmartBot from '../components/SmartBot';
 import { stageIdFromNumber, useGameSession } from '../hooks/useGameSession';
 import { shuffleArray } from '../lib/utils';
+import { playCorrect, playSuccess, playWrong } from '../lib/sfx';
 
 type GameStage = 1 | 2 | 3 | 4 | 5;
 type DropTarget = 'river' | number | null;
@@ -167,6 +168,7 @@ export default function EngineerGame() {
       void analytics.recordEvent(stageIdFromNumber(currentStage as GameStage), 'shape_drop', shape.id, false, {
         consequence: 'collapse',
       });
+      playWrong();
       setBridgeCollapsed(true);
       setBotMessage(shape.msg ?? "Bu shakl mos emas.", 'sad', 'engineer_shape_wrong');
       setTimeout(() => setBridgeCollapsed(false), 900);
@@ -178,6 +180,7 @@ export default function EngineerGame() {
       return;
     }
 
+    playCorrect();
     recordStageAttempt(currentStage as GameStage, false);
     void analytics.recordEvent(stageIdFromNumber(currentStage as GameStage), 'shape_drop', shape.id, true);
     const nextStable = [...stableShapes, shape.id];
@@ -227,6 +230,7 @@ export default function EngineerGame() {
     const slotAlreadyFilled = bridgeSlots[slotIndex] !== null;
 
     if (slotAlreadyFilled || expectedPiece !== pieceId) {
+      playWrong();
       recordStageAttempt(4, true);
       void analytics.recordEvent('elaborate', 'sequence_place', pieceId, false, {
         consequence: 'collapse',
@@ -238,6 +242,7 @@ export default function EngineerGame() {
       return;
     }
 
+    playCorrect();
     recordStageAttempt(4, false);
     void analytics.recordEvent('elaborate', 'sequence_place', pieceId, true, {
       slotIndex,
@@ -249,6 +254,7 @@ export default function EngineerGame() {
     setBotMessage("To'g'ri. Ko'prik bosqichma-bosqich mustahkamlanmoqda.", 'happy', 'engineer_step_correct');
 
     if (nextSlots.every(Boolean)) {
+      playSuccess();
       setBotWalking(true);
       setTimeout(() => {
         setBotWalking(false);
@@ -263,6 +269,7 @@ export default function EngineerGame() {
     void analytics.recordEvent('evaluate', 'reflection_answer', answer ? 'ha' : "yo'q", !answer);
 
     if (!answer) {
+      playSuccess();
       void (async () => {
         await analytics.recordReflection(messages[5].text, "Yo'q", true);
         await finishCurrentStage();
@@ -273,6 +280,7 @@ export default function EngineerGame() {
       return;
     }
 
+    playWrong();
     setBotMessage("Qayta o'ylab ko'ring. Ko'prikka mustahkam material kerak bo'ladi.", 'thinking', 'engineer_reflection_wrong');
   };
 

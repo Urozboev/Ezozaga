@@ -2,7 +2,20 @@
   "permissions": {
     "allow": [
       "Bash(npx tsc *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "WebSearch",
+      "WebFetch(domain:pixabay.com)",
+      "WebFetch(domain:mixkit.co)",
+      "Bash(curl -sL -o /tmp/mixkit-children.html \"https://mixkit.co/free-stock-music/children/\")",
+      "Read(//tmp/**)",
+      "Bash(curl -sL -o bg-menu.mp3 \"https://assets.mixkit.co/music/1076/1076.mp3\")",
+      "Bash(curl -sL -o bg-garden.mp3 \"https://assets.mixkit.co/music/847/847.mp3\")",
+      "Bash(curl -sL -o bg-engineer.mp3 \"https://assets.mixkit.co/music/10/10.mp3\")",
+      "Bash(curl -sL -o bg-ecologist.mp3 \"https://assets.mixkit.co/music/91/91.mp3\")",
+      "Bash(npx cap *)",
+      "Bash(export JAVA_HOME=\"/c/Users/11/AppData/Local/Programs/Microsoft/jdk-17.0.10.7-hotspot\")",
+      "Bash(export PATH=\"$JAVA_HOME/bin:$PATH\")",
+      "Bash(./gradlew :app:assembleRelease :app:bundleRelease)"
     ]
   }
 }

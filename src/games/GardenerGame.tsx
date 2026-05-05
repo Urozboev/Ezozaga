@@ -6,6 +6,7 @@ import HapticButton from '../components/HapticButton';
 import SmartBot from '../components/SmartBot';
 import { stageIdFromNumber, useGameSession } from '../hooks/useGameSession';
 import { shuffleArray } from '../lib/utils';
+import { playCorrect, playSuccess, playWrong } from '../lib/sfx';
 
 type GameStage = 1 | 2 | 3 | 4 | 5;
 type DropTarget = 'pot' | number | null;
@@ -160,6 +161,7 @@ export default function GardenerGame() {
     recordStageAttempt(2, !item.correct);
 
     if (!item.correct) {
+      playWrong();
       void analytics.recordEvent('explore', 'tool_select', item.id, false, {
         consequence: 'wilt',
       });
@@ -179,6 +181,7 @@ export default function GardenerGame() {
       return;
     }
 
+    playCorrect();
     const nextSelected = [...selectedItems, item.id];
     setSelectedItems(nextSelected);
     setWilted(false);
@@ -206,6 +209,7 @@ export default function GardenerGame() {
 
     const droppedInPot = pointInElement(info.point.x, info.point.y, potRef.current);
     if (!droppedInPot) {
+      playWrong();
       setWilted(true);
       recordStageAttempt(3, true);
       void analytics.recordEvent('explain', 'drop', 'seed', false);
@@ -213,6 +217,7 @@ export default function GardenerGame() {
       return;
     }
 
+    playCorrect();
     recordStageAttempt(3, false);
     void analytics.recordEvent('explain', 'drop', 'seed', true);
     setSeedPlanted(true);
@@ -247,6 +252,7 @@ export default function GardenerGame() {
     const slotAlreadyFilled = sequenceSlots[slotIndex] !== null;
 
     if (slotAlreadyFilled || expectedPiece !== pieceId) {
+      playWrong();
       recordStageAttempt(4, true);
       void analytics.recordEvent('elaborate', 'sequence_place', pieceId, false);
       setSequenceSlots([null, null, null, null]);
@@ -255,6 +261,7 @@ export default function GardenerGame() {
       return;
     }
 
+    playCorrect();
     recordStageAttempt(4, false);
     void analytics.recordEvent('elaborate', 'sequence_place', pieceId, true, {
       slotIndex,
@@ -266,6 +273,7 @@ export default function GardenerGame() {
     setBotMessage("To'g'ri qadam. Gul asta-sekin kuchaymoqda.", 'happy', 'gardener_step_correct');
 
     if (nextSlots.every(Boolean)) {
+      playSuccess();
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);
@@ -280,6 +288,7 @@ export default function GardenerGame() {
     void analytics.recordEvent('evaluate', 'reflection_answer', answer ? 'ha' : "yo'q", !answer);
 
     if (!answer) {
+      playSuccess();
       void (async () => {
         await analytics.recordReflection(messages[5].text, "Yo'q", true);
         await finishCurrentStage();
@@ -290,6 +299,7 @@ export default function GardenerGame() {
       return;
     }
 
+    playWrong();
     setBotMessage("Qayta o'ylab ko'ring. Gulga yorug'lik ham kerak bo'ladi.", 'thinking', 'gardener_reflection_wrong');
   };
 
