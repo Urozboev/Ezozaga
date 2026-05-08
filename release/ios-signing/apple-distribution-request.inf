@@ -1,0 +1,19 @@
+[Version]
+Signature="$Windows NT$"
+
+[NewRequest]
+Subject = "CN=Neo-Mantiq, O=Neo-Mantiq, C=UZ"
+FriendlyName = "Neo-Mantiq Apple Distribution"
+KeyAlgorithm = RSA
+KeyLength = 2048
+HashAlgorithm = sha256
+Exportable = TRUE
+MachineKeySet = FALSE
+SMIME = FALSE
+PrivateKeyArchive = FALSE
+UserProtected = FALSE
+UseExistingKeySet = FALSE
+ProviderName = "Microsoft Enhanced RSA and AES Cryptographic Provider"
+ProviderType = 24
+RequestType = PKCS10
+KeyUsage = 0xa0
