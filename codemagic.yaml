@@ -1,0 +1,125 @@
+# Codemagic CI/CD configuration for Neo-Mantiq.
+#
+# 2 ta workflow:
+#   - ios-debug-unsigned: Apple credentials yo'q paytda sinab ko'rish uchun.
+#                         Build chiqadi lekin qurilmaga o'rnatib bo'lmaydi.
+#   - ios-release: Imzolangan IPA, App Store Connect / TestFlight'ga yuklab
+#                  bo'ladi. Apple Developer Account + sertifikat kerak.
+#
+# Set up:
+#   1. https://codemagic.io ga ro'yxatdan o'ting (GitHub orqali login)
+#   2. "Add application" → GitHub repo Urozboev/Ezozaga ni tanlang
+#   3. Codemagic avtomatik bu yaml'ni topadi
+#   4. ios-release uchun: Settings → Code signing → "App Store Connect API key"
+#      qo'shing (Apple Developer portal'dan generatsiya qilinadi)
+#   5. "Start new build" → workflow tanlang → IPA yuklab oling
+
+definitions:
+  env_versions: &env_versions
+    flutter: stable
+    xcode: latest
+    cocoapods: default
+    node: 20
+
+workflows:
+  ios-debug-unsigned:
+    name: iOS Debug (Apple credentials yo'q)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      <<: *env_versions
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'master'
+          include: false
+      cancel_previous_builds: true
+    scripts:
+      - name: Install npm deps
+        script: |
+          npm install
+      - name: Build web (Vite)
+        script: |
+          npm run build
+      - name: Sync Capacitor → iOS
+        script: |
+          npx cap sync ios
+      - name: Pod install
+        script: |
+          cd ios/App && pod install --repo-update
+      - name: Xcode unsigned archive
+        script: |
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphoneos \
+            -archivePath $CM_BUILD_DIR/App.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+    artifacts:
+      - $CM_BUILD_DIR/App.xcarchive
+
+  ios-release:
+    name: iOS Release (signed IPA — App Store ready)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      <<: *env_versions
+      ios_signing:
+        # Codemagic UI'da "Code signing identities" bo'limidan ulanadi.
+        distribution_type: app_store
+        bundle_identifier: uz.ezozaga.app
+      vars:
+        APP_ID: uz.ezozaga.app
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Install npm deps
+        script: |
+          npm install
+      - name: Build web (Vite)
+        script: |
+          npm run build
+      - name: Sync Capacitor → iOS
+        script: |
+          npx cap sync ios
+      - name: Pod install
+        script: |
+          cd ios/App && pod install --repo-update
+      - name: Set up signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files \
+            "$APP_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          cd ios/App
+          xcode-project build-ipa \
+            --workspace App.xcworkspace \
+            --scheme App \
+            --archive-flags "-destination 'generic/platform=iOS'"
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app.dSYM.zip
+    publishing:
+      app_store_connect:
+        # Avtomatik TestFlight'ga yuborish uchun. UI'da API key qo'shing.
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers

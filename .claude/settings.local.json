@@ -15,7 +15,12 @@
       "Bash(npx cap *)",
       "Bash(export JAVA_HOME=\"/c/Users/11/AppData/Local/Programs/Microsoft/jdk-17.0.10.7-hotspot\")",
       "Bash(export PATH=\"$JAVA_HOME/bin:$PATH\")",
-      "Bash(./gradlew :app:assembleRelease :app:bundleRelease)"
+      "Bash(./gradlew :app:assembleRelease :app:bundleRelease)",
+      "Bash(npm install *)",
+      "Bash(npx expo *)",
+      "Bash(export ANDROID_HOME=\"/d/Projects/Ezozaga/.android-sdk\")",
+      "Bash(export PATH=\"$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH\")",
+      "Bash(./gradlew assembleRelease bundleRelease)"
     ]
   }
 }
