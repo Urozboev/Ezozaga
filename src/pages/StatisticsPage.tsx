@@ -58,7 +58,7 @@ export default function StatisticsPage() {
 
   return (
     <div className="screen-shell relative w-full overflow-hidden bg-gradient-to-br from-blue-100 via-purple-50 to-pink-100">
-      <div className="absolute inset-0 flex flex-col items-center pt-16 pb-8 px-4 overflow-y-auto">
+      <div className="absolute inset-0 flex flex-col items-center pt-16 pb-8 px-4 overflow-y-auto overscroll-contain [&>*]:shrink-0">
         <motion.div
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

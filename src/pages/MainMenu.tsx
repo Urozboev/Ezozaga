@@ -129,7 +129,7 @@ export default function MainMenu() {
           /* Main Menu - Game Selection */
           <motion.div
             key="menu"
-            className="absolute inset-0 flex flex-col items-center pt-12 pb-8 px-4"
+            className="absolute inset-0 flex flex-col items-center overflow-y-auto overscroll-contain pt-12 pb-8 px-4 [&>*]:shrink-0"
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}

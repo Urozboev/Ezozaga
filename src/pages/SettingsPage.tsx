@@ -7,7 +7,7 @@ export default function SettingsPage() {
 
   return (
     <div className="screen-shell relative w-full overflow-hidden bg-gradient-to-br from-slate-100 via-gray-100 to-zinc-100">
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
+      <div className="absolute inset-0 flex flex-col items-center [justify-content:safe_center] overflow-y-auto overscroll-contain px-4 py-8 [&>*]:shrink-0">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
