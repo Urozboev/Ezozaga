@@ -25,6 +25,7 @@ export default async function handler(req, res) {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     });
     const ms = Date.now() - started;
+    console.log(`[keepalive] supabase status=${response.status} ms=${ms}`);
     if (!response.ok) {
       const body = await response.text();
       return res
@@ -33,6 +34,7 @@ export default async function handler(req, res) {
     }
     return res.status(200).json({ ok: true, status: response.status, ms, at: new Date().toISOString() });
   } catch (error) {
+    console.error('[keepalive] failed:', error);
     return res.status(502).json({ ok: false, error: String(error) });
   }
 }
