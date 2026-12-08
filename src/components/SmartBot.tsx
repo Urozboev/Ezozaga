@@ -32,7 +32,7 @@ export default function SmartBot({ onClick }: { onClick?: () => void }) {
     // indicator (top-center), and the bottom row that holds game items and
     // CTA buttons. The wrapper is pointer-events-none so it never swallows
     // taps; only the bot button and bubble close affordance are interactive.
-    <div className="fixed top-3 right-3 z-40 flex flex-col items-end gap-2 pointer-events-none max-w-[78vw]">
+    <div className="fixed top-3 right-3 z-40 flex flex-col items-end gap-2 pointer-events-none max-w-[78%]">
       <motion.button
         onClick={() => {
           if (onClick) onClick();

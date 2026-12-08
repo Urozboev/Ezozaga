@@ -65,3 +65,6 @@ release-artifacts/
 # OS
 Thumbs.db
 ehthumbs.db
+
+.vercel
+.env*

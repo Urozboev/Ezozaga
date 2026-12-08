@@ -204,3 +204,44 @@
     text-shadow: 0 4px 8px rgba(0,0,0,0.4);
   }
 }
+
+/* ------------------------------------------------------------------
+   Web (desktop / tablet) — show the app inside a phone-sized frame so
+   it looks exactly like the Android build. Phones keep full-screen.
+   transform on #root makes `position: fixed` children stay inside it.
+   ------------------------------------------------------------------ */
+@media (min-width: 600px) and (min-height: 500px) {
+  html,
+  body {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.14), transparent 45%),
+      #0f172a;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #root {
+    position: relative;
+    width: min(430px, 100vw);
+    height: min(932px, calc(100dvh - 32px));
+    min-height: 0;
+    border-radius: 36px;
+    overflow: hidden;
+    transform: translateZ(0);
+    box-shadow:
+      0 0 0 10px #1e293b,
+      0 0 0 12px #334155,
+      0 30px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  #root .screen-shell {
+    min-height: 0;
+    height: 100%;
+  }
+}

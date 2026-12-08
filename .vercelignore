@@ -1,0 +1,13 @@
+admin
+android
+ios
+.android-sdk
+.jdk
+.tools
+.npm-cache-refresh
+release
+release-artifacts
+resources
+dist
+node_modules
+.env
